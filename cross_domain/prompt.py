@@ -9,7 +9,23 @@ _EXECUTE_PROMPT = load_prompt("cross_domain_execute.md")
 _SYSTEM_PROMPT = _EXECUTE_PROMPT
 
 
-def plan_prompt(deep_dive_count: int, worth_reading_count: int, connection_count: int) -> str:
+def _audience_vars(config: dict | None) -> dict:
+    """Personalization template variables sourced from audience.yaml (PR-B)."""
+    cfg = config or {}
+    return {
+        "owner": str(cfg.get("owner", "the reader")),
+        "primary_interest_summary": str(
+            (cfg.get("editorial") or {}).get("primary_interest_summary", "")
+        ),
+    }
+
+
+def plan_prompt(
+    deep_dive_count: int,
+    worth_reading_count: int,
+    connection_count: int,
+    config: dict | None = None,
+) -> str:
     """Load the planning prompt with current digest sizing."""
     return load_prompt(
         "cross_domain_plan.md",
@@ -17,17 +33,21 @@ def plan_prompt(deep_dive_count: int, worth_reading_count: int, connection_count
             "deep_dive_count": deep_dive_count,
             "worth_reading_count": worth_reading_count,
             "connection_count": connection_count,
+            **_audience_vars(config),
         },
     )
 
 
-def execute_prompt(deep_dive_count: int, worth_reading_count: int) -> str:
+def execute_prompt(
+    deep_dive_count: int, worth_reading_count: int, config: dict | None = None
+) -> str:
     """Load the execution prompt with current digest sizing."""
     return load_prompt(
         "cross_domain_execute.md",
         {
             "deep_dive_count": deep_dive_count,
             "worth_reading_count": worth_reading_count,
+            **_audience_vars(config),
         },
     )
 
