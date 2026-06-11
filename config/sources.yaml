@@ -1,9 +1,3 @@
-location:
-  city: Logan
-  state: UT
-  region: Cache Valley
-  latitude: 41.737
-  longitude: -111.834
 youtube:
   analysis_channels:
   - handle: roadswithbeau
