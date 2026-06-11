@@ -1,0 +1,11 @@
+[
+  {
+    "channel": "Theo - t3.gg",
+    "title": "Seriously, Anthropic??",
+    "video_id": "J8O9LLpJNrg",
+    "url": "https://www.youtube.com/watch?v=J8O9LLpJNrg",
+    "published": "2026-05-01T00:00:00+00:00",
+    "compressed_transcript": "Theo criticizes Anthropic's increasingly absurd billing practices for Claude Code. Key violations: charging based on system prompt content to prevent use with tools like OpenClaw, billing based on file names in codebases, and charging $200 extra to a subscriber whose git commit contained \"Hermes MD\" in the message\u2014even though no Claude Code usage occurred. The speaker attributes this to Anthropic's \"disdain for engineers.\"\n\nThe Max 20x plan costs $200/month and provides roughly $500 of inference per weekly limit. Running it continuously would yield $2,000 of usage monthly\u2014a 10x discount. Anthropic's API pricing is $5/million tokens in and $25/million tokens out on Opus 4.7. Light users like Theo (who uses ~$50/month) are profitable for Anthropic, while OpenClaw users would consume closer to their $200 value. Anthropic explicitly restricts tools that enable heavier usage.\n\nSubscription limitations include 5-hour session resets and separate weekly limits across all models with an additional sonnet-only cap\u2014layered complexity the speaker calls \"unnecessarily confusing.\" Claude Design has its own separate limits.\n\nThe speaker briefly explains caching: AI models store tokens as parameters with weighted connections (vectors) pointing between concepts. When processing chat history, the model updates these pointers based on context\u2014determining that \"state do you live in? Is it Washington?\" most likely continues with a question mark, while \"I live in Washington, DC\" suggests continuation without one. The calculation requires adjusting pointer weights for each incoming token.\n\nSponsor: Kilo Code offers unified subscription coverage across VS Code, JetBrains, CLI, and OpenClaw integration without requiring self-managed infrastructure at soyb.link/ilo.",
+    "category": "youtube-analysis"
+  }
+]
