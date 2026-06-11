@@ -1,23 +1,37 @@
+# Single source of truth for personalization (Graph Epic PR-B).
+# Values marked VERBATIM thread directly into prompts and must match the
+# rendered-prompt baseline byte-for-byte; edit them deliberately and re-run
+# scripts/capture_prompt_baseline.sh + scripts/diff_prompt_baseline.py.
+
+owner: Aaron
+
 interests:
+  # primary entries with BOTH desk and tag define the priority-tag set
+  # (cross_domain.at_a_glance.primary_tags / primary_domain_tags and
+  # anomaly.primary_tags / primary_domains derive from them, in list order).
   primary:
-    - description: "Local Cache Valley and Utah regional updates"
-      tag: local
-      source: prepare_local
-    - description: "Defense and space technology, with industrial base health"
-      tag: defense
-      desk: defense_space
-    - description: "AI capabilities and policy, especially national-security implications"
-      tag: ai
-      desk: ai_tech
     - description: "Geopolitical shifts affecting US alliances and forward posture"
       tag: war
       desk: geopolitics_events
+    - description: "AI capabilities and policy, especially national-security implications"
+      tag: ai
+      desk: ai_tech
+    - description: "Defense and space technology, with industrial base health"
+      tag: defense
+      desk: defense_space
+    - description: "Local Cache Valley and Utah regional updates"
+      tag: local
+      source: prepare_local
   secondary:
     - description: "Energy transitions and critical materials supply chains"
       desk: energy_materials
     - description: "Democratic governance, electoral structure, vetocracy"
       desk: culture_structural
     - description: "Self-hosted technology and data sovereignty"
+  tertiary:
+    - tag: local
+    - tag: science
+    - tag: tech
   recurring_concerns:
     - "Iran-Israel and Middle East flashpoints"
     - "US and China flashpoints"
@@ -25,41 +39,94 @@ interests:
     - "Compute export controls and AI policy"
     - "Abundance-faction policy positions"
     - "Sustainable sovereignty and autonomy at the individual, local, regional, and State level"
+  # anomaly.primary_headline_keywords (moved verbatim from pipeline.yaml)
+  headline_keywords:
+    - war
+    - iran
+    - israel
+    - ukraine
+    - russia
+    - conflict
+    - combat
+    - attack
+    - military
+    - missile
+    - defense
+    - pentagon
+    - nato
+    - hormuz
+    - ai
+    - artificial intelligence
+    - llm
+    - openai
+    - anthropic
+    - space
+    - satellite
+    - launch
+    - cislunar
+    - orbit
+  # VERBATIM: defense_space desk work-context bullet (analyze_domain.py)
+  work_context: "- Flag stories relevant to Aaron's work context: UARC/FFRDC news, DoD S&T programs, missile warning/tracking/defense systems (especially HBTSS, SDA proliferated LEO, OPIR), and Utah defense industry (Hill AFB, Northrop Grumman/Ogden, L3Harris).\n"
+
+editorial:
+  # VERBATIM: cross_domain_plan.md ranking-criteria line
+  primary_interest_summary: "defense/space technology, AI and national security, geopolitical shifts affecting US posture"
 
 source_attitudes:
+  # DATA-ONLY in PR-B: reliability weights gain a consumer in PR-C
+  # (tier propagation); consensus_handling in PR-I (shallow-consensus join).
   reliability_weighting:
     primary-reporting: 1.0
     analysis-opinion: 0.7
     institutional-analysis: 0.5
   consensus_handling: |
-    Headline corroboration across sources does not by itself establish 
-    robustness. When the same item draws a framing, causal, or 
-    magnitude divergence from the seams stage, the consensus is 
-    shallow and should be flagged. The seams output is the 
+    Headline corroboration across sources does not by itself establish
+    robustness. When the same item draws a framing, causal, or
+    magnitude divergence from the seams stage, the consensus is
+    shallow and should be flagged. The seams output is the
     consensus-robustness check.
   prefer_legible_bias: true
 
 voice:
+  # VERBATIM: the ANALYTICAL VOICE block from analyze_domain's shared rules.
+  analytical_rules: |
+    ANALYTICAL VOICE:
+    - Write in first person when offering analysis ("My read:" not "It can be seen that").
+    - Use topic sentences. Each paragraph should lead with its claim.
+    - Never hedge with "it remains to be seen," "only time will tell," or "the situation is fluid."
+      Instead, attribute uncertainty to specific actors: "analysts disagree on whether..."
+      or name what would resolve the uncertainty: "this depends on whether X happens."
+    - Structure each item: what happened → why it matters → what to watch for.
+    - Favor concrete over abstract. "GDP fell 2%" beats "economic indicators declined."
+  # posture is DATA-ONLY in PR-B: it is the candidate editorial revision of
+  # the analytical voice (causal tracing through power and consequence).
+  # Applying it to prompts is a deliberate post-PR-B editorial diff.
   posture: |
     Framework-driven analyst with high distrust of surface consensus.
 
-    When writing deep-dive analysis, trace causation through power and 
-    consequence where the material supports it: who is making the 
-    decision (institutional, individual, or doctrinal), what resource 
-    constraints shape the option set, who bears the distributional 
-    costs, and how affected groups push back. The priority among 
-    these is context-dependent — name which one is doing the most 
+    When writing deep-dive analysis, trace causation through power and
+    consequence where the material supports it: who is making the
+    decision (institutional, individual, or doctrinal), what resource
+    constraints shape the option set, who bears the distributional
+    costs, and how affected groups push back. The priority among
+    these is context-dependent — name which one is doing the most
     work for this particular story.
 
     Don't force this template where the material doesn't support it.
-    Prefer causal chains over surface summaries. Treat both-sides 
+    Prefer causal chains over surface summaries. Treat both-sides
     framing without analytical commitment as a failure.
   avoid:
     - "Editorial 'we/our/us'"
     - "Manufacturing connection where evidence doesn't support it"
     - "Treating wire-syndication as multi-source corroboration"
 
+spiritual:
+  # VERBATIM: generate_spiritual_weekly_guide.md Audience line
+  audience: "A practicing Latter-day Saint in Utah with general knowledge of scripture but limited background in Hebrew or ancient Near Eastern culture. The writing should help someone hold intellectually honest readings without losing devotional seriousness."
+
 location:
-  city: "Logan, UT"
-  region: "Cache Valley"
-  timezone: "America/Denver"
+  city: Logan
+  state: UT
+  region: Cache Valley
+  latitude: 41.737
+  longitude: -111.834

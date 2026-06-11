@@ -326,7 +326,7 @@ Replace the module constant's use inside `run()` with `_annotation_prompt(config
 - Modify: `stages/analyze_domain.py`:
   - the `load_prompt("analyze_domain_system.md", {...})` variables dict (around line 637) gains `"owner"`,
   - `_SHARED_RULES` loses its `ANALYTICAL VOICE:` block; a new `_shared_rules(config)` returns `config["voice"]["analytical_rules"] + _SHARED_RULES_STATIC` so the rendered text is byte-identical,
-  - the geopolitics desk's work-context line is replaced by a `{work_context}` placeholder filled from `config["interests"]["work_context"]` at prompt-build time.
+  - the **defense_space** desk's work-context line (the `- Flag stories relevant to Aaron's work context: …` bullet under its `ANALYTICAL PRIORITIES:`) is replaced by a `{work_context}` placeholder filled from `config["interests"]["work_context"]` at prompt-build time.
 - Test: `tests/test_analyze_domain.py`
 
 - [ ] **Step 1: Write the failing test**
