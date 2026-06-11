@@ -23,29 +23,11 @@ log = logging.getLogger(__name__)
 _ROOT = Path(__file__).parent.parent
 _ARTIFACTS_BASE = _ROOT / "output" / "artifacts"
 
-_DEFAULT_PRIMARY_TAGS = {"war", "ai", "defense"}
-_DEFAULT_TERTIARY_TAGS = {"local", "science", "tech"}
-_PRIMARY_TAGS = _DEFAULT_PRIMARY_TAGS
-_TERTIARY_TAGS = _DEFAULT_TERTIARY_TAGS
-
-# Domain names produced by cross_domain that map to primary interests
-_DEFAULT_PRIMARY_DOMAINS = {
-    "geopolitics_events",
-    "geopolitics",  # Backward compatibility for older artifacts/tests.
-    "defense_space",
-    "ai_tech",
-}
+# Priority tags, domains, and headline keywords derive from audience.yaml
+# interests (morning_digest.config._derive_editorial_keys); empty config
+# means the corresponding check matches nothing.
 _DEFAULT_MAX_SOURCE_ABSENCE_ANOMALIES = 4
 _DEFAULT_MAX_REPEATED_PHRASE_ANOMALIES = 6
-
-# Keywords used to infer whether a deep dive headline covers a primary topic
-# when tag / domains_bridged are absent (Phase 1 fallback)
-_DEFAULT_PRIMARY_HEADLINE_KEYWORDS = {
-    "war", "iran", "israel", "ukraine", "russia", "conflict", "combat",
-    "attack", "military", "missile", "defense", "pentagon", "nato", "hormuz",
-    "ai", "artificial intelligence", "llm", "openai", "anthropic",
-    "space", "satellite", "launch", "cislunar", "orbit",
-}
 
 
 def _anomaly_cfg(config: dict | None) -> dict:
@@ -67,7 +49,7 @@ def _check_category_skew(at_a_glance: list, config: dict | None = None) -> list:
     if len(at_a_glance) <= 5:
         return anomalies
     present_tags = {item.get("tag", "") for item in at_a_glance}
-    for tag in _cfg_set(config, "primary_tags", _DEFAULT_PRIMARY_TAGS):
+    for tag in _cfg_set(config, "primary_tags", set()):
         if tag not in present_tags:
             anomalies.append({
                 "check": "category_skew",
@@ -216,10 +198,10 @@ def _dive_is_primary(dive: dict, config: dict | None = None) -> bool:
     3. Keyword scan of headline (fallback)
     """
     domains = set(dive.get("domains_bridged") or [])
-    if domains & _cfg_set(config, "primary_domains", _DEFAULT_PRIMARY_DOMAINS):
+    if domains & _cfg_set(config, "primary_domains", set()):
         return True
     tag = dive.get("tag", "") or ""
-    if tag in _cfg_set(config, "primary_tags", _DEFAULT_PRIMARY_TAGS):
+    if tag in _cfg_set(config, "primary_tags", set()):
         return True
     hl = dive.get("headline", "").lower()
     return any(
@@ -227,7 +209,7 @@ def _dive_is_primary(dive: dict, config: dict | None = None) -> bool:
         for kw in _cfg_set(
             config,
             "primary_headline_keywords",
-            _DEFAULT_PRIMARY_HEADLINE_KEYWORDS,
+            set(),
         )
     )
 
@@ -247,7 +229,7 @@ def _check_unusual_deep_dives(
             if item.get("deep_dive_candidate") and item.get("tag", "") in _cfg_set(
                 config,
                 "primary_tags",
-                _DEFAULT_PRIMARY_TAGS,
+                set(),
             ):
                 primary_candidates.append(item.get("headline", "?"))
 

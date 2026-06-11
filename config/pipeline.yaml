@@ -190,62 +190,19 @@ seams:
     raw_summary_chars: 320
     domain_field_chars: 650
     transcript_chars: 350
+# Priority tags, domain mappings, and headline keywords derive from
+# config/audience.yaml interests (morning_digest.config._derive_editorial_keys).
 cross_domain:
   connection_count: 3
   at_a_glance:
-    primary_tags:
-    - war
-    - ai
-    - defense
-    primary_domain_tags:
-      geopolitics_events: war
-      ai_tech: ai
-      defense_space: defense
     max_source_share: 0.4
     depth_priority:
       widely-reported: 0
       corroborated: 1
       single-source: 2
 anomaly:
-  primary_tags:
-  - war
-  - ai
-  - defense
-  tertiary_tags:
-  - local
-  - science
-  - tech
-  primary_domains:
-  - geopolitics_events
-  - defense_space
-  - ai_tech
   max_source_absence_anomalies: 4
   max_repeated_phrase_anomalies: 6
-  primary_headline_keywords:
-  - war
-  - iran
-  - israel
-  - ukraine
-  - russia
-  - conflict
-  - combat
-  - attack
-  - military
-  - missile
-  - defense
-  - pentagon
-  - nato
-  - hormuz
-  - ai
-  - artificial intelligence
-  - llm
-  - openai
-  - anthropic
-  - space
-  - satellite
-  - launch
-  - cislunar
-  - orbit
 sanitize:
   rss_summary_chars: 500
   transcript_chars: 8000
