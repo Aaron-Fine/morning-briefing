@@ -872,3 +872,14 @@ class TestPerspectiveDesk:
             assert "perspective_framing" in result
             assert result["perspective_framing"].get("items", []) == []
             assert result["domain_analysis_failures"] == []
+
+
+class TestSharedRulesFromConfig:
+    def test_shared_rules_compose_voice_from_config(self):
+        """PR-B: the ANALYTICAL VOICE block comes from audience.yaml voice rules."""
+        from stages.analyze_domain import _shared_rules
+
+        config = {"voice": {"analytical_rules": "ANALYTICAL VOICE:\n- Test rule.\n"}}
+        rules = _shared_rules(config)
+        assert rules.startswith("\nANALYTICAL VOICE:\n- Test rule.")
+        assert "SOURCE DEPTH DISCIPLINE:" in rules  # static remainder intact
