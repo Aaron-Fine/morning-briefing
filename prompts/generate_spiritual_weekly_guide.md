@@ -50,7 +50,7 @@ Across both parts:
 - Avoid speculative prophetic interpretation of current events
 - Be willing to name where all sides of a cultural debate, including religious conservatives, are misreading the text
 
-Audience: A practicing Latter-day Saint in Utah with general knowledge of scripture but limited background in Hebrew or ancient Near Eastern culture. The writing should help someone hold intellectually honest readings without losing devotional seriousness.
+Audience: ${spiritual_audience}
 
 Desired tone: Warm, intellectually curious, and accessible, like a well-prepared Sunday School teacher with graduate-level training. Avoid unnecessary jargon. Do not protect the reader from hard truths; help them hold those truths well.
 

@@ -25,9 +25,23 @@ log = logging.getLogger(__name__)
 _ROOT = Path(__file__).resolve().parent.parent
 _GUIDE_DIR = _ROOT / "state" / "spiritual" / "weekly"
 _ARTIFACT_DIR = _ROOT / "output" / "artifacts" / "spiritual"
-_SYSTEM_PROMPT = load_prompt("prepare_spiritual_weekly.md")
-_GUIDE_SYSTEM_PROMPT = load_prompt("generate_spiritual_weekly_guide.md")
 _DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+
+
+def _system_prompt(config: dict | None = None) -> str:
+    """Render the artifact system prompt; owner comes from audience.yaml (PR-B)."""
+    return load_prompt(
+        "prepare_spiritual_weekly.md",
+        {"owner": str((config or {}).get("owner", "the reader"))},
+    )
+
+
+def _guide_system_prompt(config: dict | None = None) -> str:
+    """Render the guide system prompt; audience line comes from audience.yaml (PR-B)."""
+    return load_prompt(
+        "generate_spiritual_weekly_guide.md",
+        {"spiritual_audience": str(((config or {}).get("spiritual") or {}).get("audience", ""))},
+    )
 
 
 def _current_lesson(context: dict, config: dict) -> dict:
@@ -113,6 +127,7 @@ def generate_weekly_guide(
     model_config: dict | None,
     *,
     force: bool = False,
+    config: dict | None = None,
 ) -> "tuple[Path, LLMUsage | None]":
     week_start = str(lesson.get("week_start", "")).strip()
     if not week_start:
@@ -125,7 +140,7 @@ def generate_weekly_guide(
         return path, None
 
     guide, guide_usage = call_llm(
-        _GUIDE_SYSTEM_PROMPT,
+        _guide_system_prompt(config),
         _guide_user_content(lesson),
         model_config,
         max_retries=1,
@@ -269,7 +284,9 @@ def run(
         # when the guide wasn't uploaded in time — do not remove it without
         # replacing the ergonomic it covers.
         try:
-            guide_path, guide_usage = generate_weekly_guide(lesson, model_config)
+            guide_path, guide_usage = generate_weekly_guide(
+                lesson, model_config, config=config
+            )
             if guide_usage is not None:
                 llm_usages.append(guide_usage)
             log.info(f"prepare_spiritual_weekly: generated guide {guide_path.name}")
@@ -298,7 +315,7 @@ Return the weekly spiritual artifact as JSON."""
 
     try:
         raw, usage = call_llm(
-            _SYSTEM_PROMPT,
+            _system_prompt(config),
             user_content,
             model_config,
             max_retries=1,

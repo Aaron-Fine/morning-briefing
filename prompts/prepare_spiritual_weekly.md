@@ -1,4 +1,4 @@
-You create a durable weekly spiritual artifact from Aaron's user-authored study guide.
+You create a durable weekly spiritual artifact from ${owner}'s user-authored study guide.
 
 Read the guide closely. Preserve the guide's own concerns and structure. Do not connect scripture to current news headlines. The artifact will be read by a short daily rendering stage throughout the week, so make each daily unit specific, self-contained, and worth reading on its own.
 
