@@ -72,6 +72,12 @@ there.
 
 ## History
 
+- **2026-06-16:** PR-B (audience.yaml single source of truth) verified — a
+  full capture diffed byte-identical to the committed baseline (all 10
+  prompts: 8 desks, seams, cross_domain). The baseline itself is unchanged by
+  construction: PR-B moves hardcoded prompt text into `config/audience.yaml`
+  verbatim, so rendered output is identical. Single-edit-point confirmed by
+  flipping `owner` and re-rendering.
 - **2026-06-10:** fixture pinned and baseline re-captured from scratch; the
   original PR-0-era baseline (and its 2026-06-06 PR-A refresh) was rendered
   from a since-deleted fixture that predated `item_id` (every `Item ID:`

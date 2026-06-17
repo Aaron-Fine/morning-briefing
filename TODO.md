@@ -47,9 +47,9 @@ source of truth for personalization, and reconstruct seams. The pipeline is
 ## Next: Phase 1 (structural cleanup)
 
 PR-0 (merged 2026-06-02, PR #2) and PR-A (merged 2026-06-07, PR #3) have
-landed. PR-B and PR-C are order-independent; **PR-B is next** — its
-rendered-prompt baseline was re-captured post-PR-A and is current. See the
-epic for detail.
+landed. PR-B (audience.yaml single source of truth) is complete on
+`pr-B-audience-yaml` and verified byte-identical to the baseline; **PR-C is
+next**. See the epic for detail.
 
 - [x] **PR-0** — per-run observability in `run_meta.json` (`metrics` key:
       per-stage cost/usage, override firing counts, item-flow,
@@ -59,8 +59,12 @@ epic for detail.
       derive `tag` from desk-of-origin, switch cross_domain to item_id
       selection, relax "exactly N" → "up to N", regex sweep. Dispositions
       recorded in the assessment's Appendix A.
-- [ ] **PR-B** — `audience.yaml` as single source of truth; thread into the
-      ~dozen files in the inventory (mostly prompts). Prompt-diff verification.
+- [x] **PR-B** — `audience.yaml` as single source of truth; threaded into the
+      inventory files (config + prompts). Priority tags derive from interests;
+      voice, work-context, owner, location, and spiritual audience come from
+      audience.yaml. Byte-identity verification PASSED against the pinned
+      baseline (all 10 prompts identical); single-edit-point demonstrated
+      (`owner` change re-renders every desk prompt).
 - [ ] **PR-C** — consolidate per-outlet caps to assemble; reliability-tier
       propagation.
 - [x] Dead-code removals (2026-06-09): `coverage_gaps` and `briefing_packet`
