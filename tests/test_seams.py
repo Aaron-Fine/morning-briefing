@@ -687,3 +687,11 @@ class TestSeamsRun:
                 "message": "evidence is not a list",
             },
         ]
+
+
+def test_annotation_prompt_threads_owner():
+    """PR-B: the seam annotation prompt takes the digest owner from config."""
+    from stages.seams import _annotation_prompt
+
+    text = _annotation_prompt({"owner": "Aaron"})
+    assert "adversarial review on Aaron's Morning Digest" in text

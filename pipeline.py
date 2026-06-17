@@ -278,7 +278,9 @@ def _log_stage_observability(stage_name: str, outputs: dict) -> None:
 
     failures = outputs.get("domain_analysis_failures")
     if isinstance(failures, list) and failures:
-        domains = ", ".join(str(item.get("domain", "?")) for item in failures[:5])
+        # domain_analysis_failures is a list of domain-key strings (analyze_domain
+        # still_failed), not dicts.
+        domains = ", ".join(str(item) for item in failures[:5])
         log.warning(
             f"Stage '{stage_name}' reported {len(failures)} domain analysis "
             f"failure(s): {domains}"

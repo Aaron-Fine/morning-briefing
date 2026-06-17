@@ -107,7 +107,10 @@ def run(
         else:
             log.info("Stage: cross_domain — running Turn 1 planning...")
             cross_domain_plan, plan_usage = _call_turn_json(
-                plan_prompt(deep_dive_count, worth_reading_count, connection_count),
+                plan_prompt(
+                    deep_dive_count, worth_reading_count, connection_count,
+                    config=config,
+                ),
                 _plan_user_content(
                     domain_analysis,
                     seam_data,
@@ -136,7 +139,7 @@ def run(
 
         log.info("Stage: cross_domain — running Turn 2 execution...")
         result, execute_usage = _call_turn_json(
-            execute_prompt(deep_dive_count, worth_reading_count),
+            execute_prompt(deep_dive_count, worth_reading_count, config=config),
             _execute_user_content(
                 domain_analysis,
                 seam_data,

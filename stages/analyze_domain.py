@@ -158,10 +158,8 @@ _DOMAIN_CONFIGS = {
             "focus. Attribute explicitly. His production capacity and supply chain "
             "arguments are particularly valuable.\n\n"
             "ANALYTICAL PRIORITIES:\n"
-            "- Flag stories relevant to Aaron's work context: UARC/FFRDC news, DoD "
-            "S&T programs, missile warning/tracking/defense systems (especially HBTSS, "
-            "SDA proliferated LEO, OPIR), and Utah defense industry (Hill AFB, Northrop "
-            "Grumman/Ogden, L3Harris).\n"
+            # work_context filled at prompt-build time from audience.yaml (PR-B)
+            "{work_context}"
             "- Distinguish between capability announcements and demonstrated capability. "
             "A successful test is not the same as operational deployment. Note where "
             "a system sits on the acquisition lifecycle.\n"
@@ -446,16 +444,9 @@ REQUESTED ARTICLE FETCH RESULTS:
 - Do not emit research_requests in this final pass.
 """
 
-_SHARED_RULES = """
-ANALYTICAL VOICE:
-- Write in first person when offering analysis ("My read:" not "It can be seen that").
-- Use topic sentences. Each paragraph should lead with its claim.
-- Never hedge with "it remains to be seen," "only time will tell," or "the situation is fluid."
-  Instead, attribute uncertainty to specific actors: "analysts disagree on whether..."
-  or name what would resolve the uncertainty: "this depends on whether X happens."
-- Structure each item: what happened → why it matters → what to watch for.
-- Favor concrete over abstract. "GDP fell 2%" beats "economic indicators declined."
-
+# The ANALYTICAL VOICE block now lives in config/audience.yaml (voice.analytical_rules)
+# and is prepended by _shared_rules(config) so rendered prompts stay byte-identical (PR-B).
+_SHARED_RULES_STATIC = """\
 SOURCE DEPTH DISCIPLINE:
 - A story from one outlet is single-source — say so, regardless of how significant it seems.
 - Corroboration means independent reporting, not one outlet citing another.
@@ -489,6 +480,17 @@ RULES:
 - Return fewer items if fewer stories qualify. Three sharp items beat six padded ones.
 - If the source data is thin for a topic, say so in the analysis rather than stretching.
 - Output ONLY valid JSON. No markdown fences, no commentary outside the JSON object."""
+
+
+def _shared_rules(config: dict) -> str:
+    """Compose shared rules: voice block from audience.yaml + the static remainder.
+
+    The ANALYTICAL VOICE block is editorial personalization (config/audience.yaml,
+    voice.analytical_rules); the rest is fixed analyst guidance. The leading/trailing
+    newlines reproduce the original _SHARED_RULES literal byte-for-byte (PR-B).
+    """
+    voice = str(((config or {}).get("voice") or {}).get("analytical_rules", ""))
+    return "\n" + voice + "\n" + _SHARED_RULES_STATIC
 
 
 # ---------------------------------------------------------------------------
@@ -618,7 +620,9 @@ def _run_domain_pass(
     model_config: dict,
     research_results: list[dict] | None = None,
     allow_research_requests: bool = False,
+    config: dict | None = None,
 ) -> dict:
+    config = config or {}
     filtered_rss = _filter_rss(rss_items, cfg["categories"])
     filtered_transcripts = _filter_transcripts(transcripts, cfg["transcript_channels"])
 
@@ -632,13 +636,18 @@ def _run_domain_pass(
     if allow_research_requests:
         schema = f"{schema}\n{_RESEARCH_REQUEST_SCHEMA}"
 
+    work_context = str(((config.get("interests") or {}).get("work_context", "")))
+    domain_instructions = cfg["domain_instructions"].replace(
+        "{work_context}", work_context
+    )
     system_prompt = load_prompt(
         "analyze_domain_system.md",
         {
             "label": cfg["label"],
-            "domain_instructions": cfg["domain_instructions"],
+            "owner": str(config.get("owner", "the reader")),
+            "domain_instructions": domain_instructions,
             "schema": schema,
-            "shared_rules": _SHARED_RULES,
+            "shared_rules": _shared_rules(config),
             "normal_items": cfg["normal_items"],
             "max_items": cfg["max_items"],
             "min_items": cfg["min_items"],
@@ -935,6 +944,7 @@ def _run_all_domains(
                 mc,
                 research_results=research_results,
                 allow_research_requests=allow_research_requests,
+                config=config,
             )
         return domain_key, result, usage
 

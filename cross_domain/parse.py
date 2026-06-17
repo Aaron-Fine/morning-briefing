@@ -11,13 +11,6 @@ log = logging.getLogger(__name__)
 
 _REASON_PHRASE_OVERLAP = "phrase_overlap_with_at_a_glance"
 
-_DEFAULT_PRIMARY_GLANCE_TAGS = ("war", "ai", "defense")
-_DEFAULT_PRIMARY_DOMAIN_TAGS = {
-    "geopolitics_events": "war",
-    "geopolitics": "war",  # Backward compatibility for older artifacts/tests.
-    "ai_tech": "ai",
-    "defense_space": "defense",
-}
 _DEFAULT_DEPTH_PRIORITY = {"widely-reported": 0, "corroborated": 1, "single-source": 2}
 
 
@@ -30,14 +23,16 @@ def _glance_cfg(config: dict | None) -> dict:
 
 
 def _primary_glance_tags(config: dict | None) -> tuple[str, ...]:
-    raw = _glance_cfg(config).get("primary_tags", _DEFAULT_PRIMARY_GLANCE_TAGS)
+    # Priority tags derive from audience.yaml interests (morning_digest.config);
+    # an empty config means no primary-tag coverage enforcement.
+    raw = _glance_cfg(config).get("primary_tags", ())
     return tuple(str(tag).strip() for tag in raw if str(tag).strip())
 
 
 def _primary_domain_tags(config: dict | None) -> dict[str, str]:
-    raw = _glance_cfg(config).get("primary_domain_tags", _DEFAULT_PRIMARY_DOMAIN_TAGS)
+    raw = _glance_cfg(config).get("primary_domain_tags", {})
     if not isinstance(raw, dict):
-        return dict(_DEFAULT_PRIMARY_DOMAIN_TAGS)
+        return {}
     return {str(k): str(v) for k, v in raw.items()}
 
 

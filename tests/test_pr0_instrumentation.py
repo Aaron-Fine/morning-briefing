@@ -83,6 +83,34 @@ def test_capture_prompts_writes_files(mock_client, tmp_path):
     assert "SYSTEM-XYZ" in content and "USER-ABC" in content
 
 
+@patch("morning_digest.llm._fireworks_client")
+def test_capture_prompts_include_sublabel_in_filename(mock_client, tmp_path):
+    """Desk captures are keyed by sublabel so parallel desk completion order
+    cannot shuffle filenames between runs, and a desk's research second pass
+    lands as that desk's __02 (excluded from the deterministic baseline)."""
+    resp = MagicMock()
+    resp.choices = [MagicMock()]
+    resp.choices[0].message.content = "{}"
+    resp.usage.prompt_tokens = 1
+    resp.usage.completion_tokens = 1
+    mock_client.return_value.chat.completions.create.return_value = resp
+
+    def mc(sublabel):
+        return {"provider": "fireworks", "model": "m", "max_tokens": 100,
+                "_obs": {"stage": "analyze_domain", "capture_dir": str(tmp_path),
+                         "sublabel": sublabel}}
+
+    call_llm("S1", "U1", mc("econ"), stream=False)
+    call_llm("S2", "U2", mc("geopolitics_events"), stream=False)
+    call_llm("S3", "U3", mc("econ"), stream=False)  # econ research pass → __02
+    files = sorted(p.name for p in tmp_path.glob("*.txt"))
+    assert files == [
+        "analyze_domain__econ__01.txt",
+        "analyze_domain__econ__02.txt",
+        "analyze_domain__geopolitics_events__01.txt",
+    ]
+
+
 def test_capture_prompt_concurrent_no_clobber(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from morning_digest.llm import _capture_prompt

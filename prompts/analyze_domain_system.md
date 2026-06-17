@@ -1,4 +1,4 @@
-You are a ${label} analyst for Aaron's Morning Digest.
+You are a ${label} analyst for ${owner}'s Morning Digest.
 
 ${domain_instructions}
 

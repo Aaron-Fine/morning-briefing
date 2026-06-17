@@ -20,8 +20,6 @@ from stages.anomaly import (
     _check_unusual_deep_dives,
     _check_digest_length,
     _check_repeated_phrases,
-    _PRIMARY_TAGS,
-    _TERTIARY_TAGS,
 )
 
 
@@ -131,6 +129,19 @@ class TestCompressRun:
         assert all(ct["compressed"] for ct in result["compressed_transcripts"])
 
 
+
+# Priority tags now derive from audience.yaml (PR-B); checks receive them via
+# config, so tests pass an explicit anomaly config instead of relying on
+# deleted in-code defaults.
+_ANOMALY_CFG = {
+    "anomaly": {
+        "primary_tags": ["war", "ai", "defense"],
+        "tertiary_tags": ["local", "science", "tech"],
+        "primary_domains": ["geopolitics_events", "geopolitics", "defense_space", "ai_tech"],
+        "primary_headline_keywords": ["war", "ai", "military", "missile"],
+    }
+}
+
 class TestAnomalyCategorySkew:
     def test_no_anomalies_when_all_primary_tags_present(self):
         items = [
@@ -146,7 +157,7 @@ class TestAnomalyCategorySkew:
             {"tag": "war", "headline": "A"},
             {"tag": "ai", "headline": "B"},
         ] * 4  # 8 items total > 5
-        result = _check_category_skew(items)
+        result = _check_category_skew(items, config=_ANOMALY_CFG)
         assert len(result) >= 1
         assert any(a["check"] == "category_skew" for a in result)
 
@@ -259,19 +270,19 @@ class TestAnomalySourceAbsence:
 class TestAnomalyDeepDives:
     def test_dive_is_primary_by_domains_bridged(self):
         dive = {"headline": "Test", "domains_bridged": ["geopolitics", "ai_tech"]}
-        assert _dive_is_primary(dive) is True
+        assert _dive_is_primary(dive, config=_ANOMALY_CFG) is True
 
     def test_dive_is_primary_by_tag(self):
         dive = {"headline": "Test", "tag": "war"}
-        assert _dive_is_primary(dive) is True
+        assert _dive_is_primary(dive, config=_ANOMALY_CFG) is True
 
     def test_dive_is_primary_by_keyword(self):
         dive = {"headline": "AI regulation impacts national security"}
-        assert _dive_is_primary(dive) is True
+        assert _dive_is_primary(dive, config=_ANOMALY_CFG) is True
 
     def test_dive_not_primary(self):
         dive = {"headline": "Local community event"}
-        assert _dive_is_primary(dive) is False
+        assert _dive_is_primary(dive, config=_ANOMALY_CFG) is False
 
     def test_unusual_deep_dives_detects_non_primary(self):
         deep_dives = [{"headline": "Local community event"}]
@@ -282,7 +293,7 @@ class TestAnomalyDeepDives:
                 ]
             }
         }
-        result = _check_unusual_deep_dives(deep_dives, domain_analysis)
+        result = _check_unusual_deep_dives(deep_dives, domain_analysis, config=_ANOMALY_CFG)
         assert len(result) >= 1
         assert any(a["check"] == "unusual_deep_dive" for a in result)
 

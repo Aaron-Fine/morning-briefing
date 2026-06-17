@@ -133,6 +133,15 @@ def test_missing_guide_auto_generates_then_builds_artifact(mock_llm, tmp_path):
     assert mock_llm.call_count == 2
 
 
+def test_spiritual_prompts_thread_owner_and_audience():
+    """PR-B: owner + audience line come from audience.yaml, rendered at runtime."""
+    from stages.prepare_spiritual_weekly import _guide_system_prompt, _system_prompt
+
+    config = {"owner": "Aaron", "spiritual": {"audience": "A practicing reader."}}
+    assert "Aaron's user-authored study guide" in _system_prompt(config)
+    assert "Audience: A practicing reader." in _guide_system_prompt(config)
+
+
 @patch("stages.prepare_spiritual_weekly.call_llm")
 def test_cached_guide_path_does_not_crash(mock_llm, tmp_path):
     """Regression: cached-guide branch must return (path, None) not bare Path.

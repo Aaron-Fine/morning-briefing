@@ -29,6 +29,22 @@ from stages.cross_domain import (
 )
 
 
+
+# Priority tags derive from audience.yaml at load_config time (PR-B); tests
+# that exercise primary-coverage behavior pass them explicitly (including the
+# legacy "geopolitics" desk alias older fixtures use).
+_PRIORITY_GLANCE_CFG = {
+    "at_a_glance": {
+        "primary_tags": ["war", "ai", "defense"],
+        "primary_domain_tags": {
+            "geopolitics_events": "war",
+            "geopolitics": "war",
+            "ai_tech": "ai",
+            "defense_space": "defense",
+        },
+    }
+}
+
 class TestAtAGlanceCap:
     def _item(
         self,
@@ -263,7 +279,10 @@ class TestCrossDomainRun:
             "seam_data": {},
             "raw_sources": {"rss": []},
         }
-        config = {"llm": {"provider": "fireworks"}}
+        config = {
+            "llm": {"provider": "fireworks"},
+            "cross_domain": _PRIORITY_GLANCE_CFG,
+        }
         result = run(context, config)
         assert "cross_domain_plan" in result
         assert "cross_domain_output" in result
@@ -291,7 +310,10 @@ class TestCrossDomainRun:
             "seam_data": {},
             "raw_sources": {"rss": []},
         }
-        config = {"llm": {"provider": "fireworks"}}
+        config = {
+            "llm": {"provider": "fireworks"},
+            "cross_domain": _PRIORITY_GLANCE_CFG,
+        }
         result = run(context, config)
         assert "cross_domain_plan" in result
         assert "cross_domain_output" in result
@@ -350,7 +372,10 @@ class TestCrossDomainRun:
             "seam_data": {},
             "raw_sources": {"rss": []},
         }
-        config = {"llm": {"provider": "fireworks"}}
+        config = {
+            "llm": {"provider": "fireworks"},
+            "cross_domain": _PRIORITY_GLANCE_CFG,
+        }
 
         result = run(context, config)
 
@@ -527,6 +552,7 @@ class TestCrossDomainRun:
         config = {
             "llm": {"provider": "fireworks"},
             "digest": {"at_a_glance": {"max_items": 7}},
+            "cross_domain": _PRIORITY_GLANCE_CFG,
         }
 
         result = run(context, config)
@@ -1011,7 +1037,8 @@ def test_validated_output_counts_ensure_primary_glance_coverage():
         }
     }
     raw = {"rss": [{"url": "https://aljazeera.com/war"}]}
-    out = _vo(result, domain_analysis, raw, {"digest": {}})
+    out = _vo(result, domain_analysis, raw,
+              {"digest": {}, "cross_domain": _PRIORITY_GLANCE_CFG})
     oc = out["_override_counts"]
     assert oc["ensure_primary_glance_coverage"] >= 1
 
@@ -1286,7 +1313,10 @@ class TestContractIssueLogging:
             }),
         ]
         with caplog.at_level("WARNING", logger="cross_domain.stage"):
-            result = run(self._context(), {"llm": {"provider": "fireworks"}})
+            result = run(self._context(), {
+                "llm": {"provider": "fireworks"},
+                "cross_domain": _PRIORITY_GLANCE_CFG,
+            })
 
         # Still produces a valid contract (non-blocking)...
         assert result["cross_domain_output"]["at_a_glance"][0]["tag"] == "war"

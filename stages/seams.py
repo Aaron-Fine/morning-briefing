@@ -26,7 +26,13 @@ from utils.prompts import load_prompt
 
 log = logging.getLogger(__name__)
 
-_ANNOTATION_PROMPT = load_prompt("seam_annotations.md")
+
+def _annotation_prompt(config: dict | None) -> str:
+    """Render the annotation prompt with personalization from audience.yaml (PR-B)."""
+    return load_prompt(
+        "seam_annotations.md",
+        {"owner": str((config or {}).get("owner", "the reader"))},
+    )
 _JSON_REPAIR_PROMPT = """You repair malformed JSON emitted by another model.
 
 Return ONLY valid JSON.
@@ -732,7 +738,7 @@ def run(
     try:
         log.info("Stage: seams — detecting per-item annotations...")
         result, annotation_usage = _call_turn_json(
-            _ANNOTATION_PROMPT,
+            _annotation_prompt(config),
             _annotation_user_content(
                 domain_summary,
                 raw_summary,

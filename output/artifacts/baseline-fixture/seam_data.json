@@ -1,0 +1,88 @@
+{
+  "contested_narratives": [
+    {
+      "topic": "geopolitics_events-8036524b73edc5b5a7dd808485b67295",
+      "description": "The White House legal read: 'terminated hostilities' satisfies War Powers Resolution; the operational reality read: strikes continue, troops deploy, and Trump says war won't end early.",
+      "links": [
+        {
+          "url": "https://gcaptain.com/white-house-says-iran-hostilities-terminated-as-war-powers-deadline-arrives/",
+          "label": "gCaptain"
+        },
+        {
+          "url": "https://www.aljazeera.com/news/liveblog/2026/5/2/iran-war-live-trump-says-no-early-end-to-war-unhappy-with-tehran-offer",
+          "label": "Al Jazeera"
+        },
+        {
+          "url": "https://www.dawn.com/news/1996711/trump-not-satisfied-with-irans-new-proposal-says-truce-terminated-hostilities-as-war-powers-deadline-arrives",
+          "label": "Dawn"
+        },
+        {
+          "url": "https://asiatimes.com/2026/05/brouhaha-over-iran-war-costs-to-us-taxpayers/",
+          "label": "Asia Times"
+        },
+        {
+          "url": "https://asiatimes.com/2026/05/61-of-americans-see-trumps-iran-war-as-mistake-new-poll/",
+          "label": "Asia Times"
+        }
+      ],
+      "sources_a": "",
+      "sources_b": "",
+      "analytical_significance": "framing_divergence"
+    },
+    {
+      "topic": "geopolitics_events-56146d6711598062a32996ac9f999bc1",
+      "description": "The alliance-management read: troop withdrawal follows 'thorough review' of theater requirements; the bilateral-punishment read: withdrawal retaliates for Merz's public criticism of US Iran strategy.",
+      "links": [
+        {
+          "url": "https://www.scmp.com/news/world/united-states-canada/article/3352198/us-withdraw-5000-troops-germany-fulfilling-trump-threat",
+          "label": "SCMP"
+        },
+        {
+          "url": "https://www.aljazeera.com/news/2026/5/1/us-said-to-be-withdrawing-5000-troops-from-germany-over-iran-war-spat",
+          "label": "Al Jazeera"
+        },
+        {
+          "url": "https://www.thehindu.com/news/international/iran-israel-us-war-ceasefire-news-strait-of-hormuz-live-updates-may-2-2026/article70930695.ece",
+          "label": "The Hindu"
+        }
+      ],
+      "sources_a": "",
+      "sources_b": "",
+      "analytical_significance": "causal_divergence"
+    },
+    {
+      "topic": "defense_space-82fb951d2dcef01019d35738a3bfbec5",
+      "description": "The Pentagon budget read: reconciliation is a funding mechanism for speed; the institutional-guardian read: $350B through reconciliation creates a 'slush fund' that erodes program stability and oversight.",
+      "links": [
+        {
+          "url": "https://breakingdefense.com/2026/04/reconciliation-floodgates-about-to-open-after-slow-start-for-contracts-hegseth-says/",
+          "label": "Breaking Defense"
+        },
+        {
+          "url": "https://www.airandspaceforces.com/lawmakers-pentagon-leaders-2027-reconciliation-request-budget/",
+          "label": "Air & Space Forces Magazine"
+        }
+      ],
+      "sources_a": "",
+      "sources_b": "",
+      "analytical_significance": "magnitude_divergence"
+    },
+    {
+      "topic": "ai_tech-8bf9fcd1f5fedb7bbd5187cc0944c550",
+      "description": "The capability-comparison read: GPT-5.5 matches restricted Claude Mythos in vulnerability discovery; the governance read: equivalent cyber capability in an open model collapses the restriction rationale.",
+      "links": [
+        {
+          "url": "https://simonwillison.net/2026/Apr/30/gpt-55-cyber-capabilities/#atom-everything",
+          "label": "Simon Willison"
+        }
+      ],
+      "sources_a": "",
+      "sources_b": "",
+      "analytical_significance": "magnitude_divergence"
+    }
+  ],
+  "coverage_gaps": [],
+  "key_assumptions": [],
+  "seam_count": 4,
+  "quiet_day": false
+}

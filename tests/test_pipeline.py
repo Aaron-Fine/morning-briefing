@@ -78,6 +78,19 @@ class TestStageObservability:
 
         assert "found 2 anomaly warning(s) across 5 checks" in caplog.text
 
+    def test_domain_analysis_failures_are_logged(self, caplog):
+        # domain_analysis_failures is a list[str] of domain keys (see
+        # analyze_domain still_failed). Regression: it was treated as list[dict],
+        # crashing with AttributeError when any desk failed.
+        with caplog.at_level("WARNING", logger="pipeline"):
+            _log_stage_observability(
+                "analyze_domain",
+                {"domain_analysis_failures": ["defense_space", "ai_tech"]},
+            )
+
+        assert "reported 2 domain analysis failure(s)" in caplog.text
+        assert "defense_space, ai_tech" in caplog.text
+
 
 class TestStageArtifactKey:
     def test_known_stages_return_explicit_keys(self):

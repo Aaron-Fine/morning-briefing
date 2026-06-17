@@ -66,20 +66,28 @@ def _anthropic_client():
     return _anthropic_client_cache["client"]
 
 
-def _capture_prompt(capture_dir: str, stage: str, system_prompt: str, user_content: str) -> None:
+def _capture_prompt(
+    capture_dir: str,
+    stage: str,
+    system_prompt: str,
+    user_content: str,
+    sublabel: str = "",
+) -> None:
     d = Path(capture_dir)
     d.mkdir(parents=True, exist_ok=True)
-    # Per-stage sequence derived from existing files on disk (no global counter —
-    # that would number across stages and make the PR-B baseline non-deterministic).
-    # Exclusive create ("x") makes the read+write atomic: desks run concurrently in
-    # analyze_domain's ThreadPoolExecutor under the same stage, so two callers can
-    # compute the same n; on collision we retry with the next number instead of
-    # silently overwriting.
+    # Files are keyed by stage plus sublabel (the desk name in analyze_domain) so
+    # parallel desk completion order cannot shuffle filenames between runs; the
+    # sequence then numbers calls within that key (a desk's research second pass
+    # is its __02). Exclusive create ("x") makes the read+write atomic: desks run
+    # concurrently in analyze_domain's ThreadPoolExecutor under the same key, so
+    # two callers can compute the same n; on collision we retry with the next
+    # number instead of silently overwriting.
+    key = f"{stage}__{sublabel}" if sublabel else stage
     content = f"=== SYSTEM ===\n{system_prompt}\n\n=== USER ===\n{user_content}\n"
-    n = len(list(d.glob(f"{stage}__*.txt"))) + 1
+    n = len(list(d.glob(f"{key}__*.txt"))) + 1
     while True:
         try:
-            with open(d / f"{stage}__{n:02d}.txt", "x", encoding="utf-8") as f:
+            with open(d / f"{key}__{n:02d}.txt", "x", encoding="utf-8") as f:
                 f.write(content)
             return
         except FileExistsError:
@@ -127,7 +135,10 @@ def call_llm(
             # Prompt capture is a dev/baseline tool and must be best-effort:
             # a disk-full / permission OSError should never fail a real run.
             try:
-                _capture_prompt(capture_dir, stage, system_prompt, user_content)
+                _capture_prompt(
+                    capture_dir, stage, system_prompt, user_content,
+                    sublabel=str(sublabel or ""),
+                )
             except OSError as exc:
                 log.warning("prompt capture failed for stage %s: %s", stage, exc)
         if provider == "anthropic":

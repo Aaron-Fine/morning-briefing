@@ -182,3 +182,25 @@ def test_at_a_glance_normalizer_tolerates_minimal_selection_shape():
     assert entry["item_id"] == "ai_tech-x"
     assert entry["cross_domain_note"] == "note"
     assert entry["facts"] == ""  # joined later in _validated_output, empty here
+
+
+def test_prompts_thread_owner_and_interests_from_config():
+    """PR-B: owner + interest summary come from audience.yaml via config."""
+    from cross_domain.prompt import plan_prompt, execute_prompt
+
+    config = {
+        "owner": "Aaron",
+        "editorial": {
+            "primary_interest_summary": (
+                "defense/space technology, AI and national security, "
+                "geopolitical shifts affecting US posture"
+            )
+        },
+    }
+    plan = plan_prompt(
+        deep_dive_count=2, worth_reading_count=3, connection_count=3, config=config
+    )
+    assert "Aaron's Morning Digest" in plan
+    assert "Aaron's primary interests: defense/space technology" in plan
+    execute = execute_prompt(deep_dive_count=2, worth_reading_count=3, config=config)
+    assert "Aaron's Morning Digest" in execute
