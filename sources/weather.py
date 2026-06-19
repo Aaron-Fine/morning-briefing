@@ -22,8 +22,11 @@ NWS_STATION_OBS_URL = "https://api.weather.gov/stations/{station}/observations/l
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 OPEN_METEO_AQI_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 OPEN_METEO_HISTORICAL_URL = "https://archive-api.open-meteo.com/v1/archive"
-AIRNOW_CURRENT_URL = "https://www.airnowapi.org/aq/observation/latLong/current/"
-AIRNOW_FORECAST_URL = "https://www.airnowapi.org/aq/forecast/latLong/"
+# AirNow API Web Services. The latLong/current and forecast/latLong endpoints
+# were retired Sept 30, 2026 (see docs.airnowapi.org/docs/AirNowAPIUpdates2026June.pdf);
+# these replacements accept the same lat/long inputs and are the long-lived services.
+AIRNOW_CURRENT_URL = "https://www.airnowapi.org/aq/observation/current/ziplatlong/"
+AIRNOW_FORECAST_URL = "https://www.airnowapi.org/aq/forecast/current/"
 UTAH_DEQ_FORECAST_URL = "https://air.utah.gov/forecast.php"
 
 # --- Cache directory ---
@@ -364,73 +367,110 @@ def _wmo_to_text(code: int) -> str:
 # ====================================================================
 
 
-def _fetch_airnow_forecast(lat: float, lon: float, api_key: str | None) -> dict:
-    """Fetch current and forecast AQI from AirNow API.
+def _airnow_params(lat: float, lon: float, api_key: str) -> dict:
+    """Shared query params for the AirNow lat/long web services."""
+    return {
+        "format": "application/json",
+        "latitude": lat,
+        "longitude": lon,
+        "distance": 25,
+        "API_KEY": api_key,
+    }
 
-    Returns dict with current_aqi, current_aqi_label, pm2_5, pm10,
-    and forecast: {date_str: {aqi, aqi_label}}.
+
+def _parse_airnow_current(data: list | None) -> dict:
+    """Parse an AirNow current-observation response into AQI fields.
+
+    The /observation/current/ziplatlong service returns one record per
+    pollutant (PM2.5, OZONE, ...), each with a ``nowcastAQI`` and category.
+    The overall AQI is the worst (maximum) across pollutants, per EPA
+    convention; the label comes from that pollutant's reported category.
+    Returns {} when no usable reading is present.
+    """
+    best_aqi: int | None = None
+    best_label: str | None = None
+    for obs in data or []:
+        aqi = obs.get("nowcastAQI")
+        if not isinstance(aqi, int) or aqi < 0:
+            continue
+        if best_aqi is None or aqi > best_aqi:
+            best_aqi = aqi
+            best_label = obs.get("aqiCategoryName")
+    if best_aqi is None:
+        return {}
+    return {
+        "current_aqi": best_aqi,
+        "current_aqi_label": best_label or _aqi_to_label(best_aqi),
+    }
+
+
+def _parse_airnow_forecast(data: list | None) -> dict:
+    """Parse an AirNow forecast response into {date_str: {aqi, aqi_label}}.
+
+    The /forecast/current service returns current + multi-day forecast, one
+    record per pollutant per day keyed by ``dateValid``. ``aqi`` is -1 when
+    only a category is forecast, so we surface the category label and leave
+    ``aqi`` None (the display layer treats None as "no bar"). When several
+    pollutants share a day we keep the worst numeric AQI.
+    """
+    forecast: dict = {}
+    for item in data or []:
+        date_str = (item.get("dateValid") or "")[:10]
+        if not date_str:
+            continue
+        raw_aqi = item.get("aqi")
+        aqi = raw_aqi if isinstance(raw_aqi, int) and raw_aqi >= 0 else None
+        label = item.get("categoryName") or (
+            _aqi_to_label(aqi) if aqi is not None else "Moderate"
+        )
+        entry = forecast.get(date_str)
+        if entry is None or (
+            aqi is not None and (entry["aqi"] is None or aqi > entry["aqi"])
+        ):
+            forecast[date_str] = {"aqi": aqi, "aqi_label": label}
+    return forecast
+
+
+def _fetch_airnow_forecast(lat: float, lon: float, api_key: str | None) -> dict:
+    """Fetch current and forecast AQI from the AirNow API.
+
+    Returns dict with current_aqi, current_aqi_label, and
+    forecast: {date_str: {aqi, aqi_label}}.
     """
     if not api_key:
         return {}
 
     result: dict = {"forecast": {}}
 
-    # Current AQI
+    # Current AQI (measured nowcast).
     cached = _cache_read("airnow_current", ttl_hours=1)
     if cached:
         result.update(cached)
     else:
         data = http_get_json(
             AIRNOW_CURRENT_URL,
-            params={
-                "format": "application/json",
-                "latitude": lat,
-                "longitude": lon,
-                "distance": 25,
-                "API_KEY": api_key,
-            },
+            params=_airnow_params(lat, lon, api_key),
             timeout=10,
             label="AirNow current",
         )
-        if data:
-            obs = data[0]
-            aqi = obs.get("AQI")
-            result["current_aqi"] = aqi
-            result["current_aqi_label"] = (
-                _aqi_to_label(aqi) if aqi is not None else "unavailable"
-            )
-            result["pm2_5"] = obs.get("PM2.5")
-            result["pm10"] = obs.get("PM10")
-            _cache_write("airnow_current", result)
+        parsed = _parse_airnow_current(data)
+        if parsed:
+            result.update(parsed)
+            _cache_write("airnow_current", parsed)
 
-    # Forecast AQI
+    # Forecast AQI.
     cached = _cache_read("airnow_forecast", ttl_hours=1)
     if cached:
         result["forecast"] = cached
     else:
         data = http_get_json(
             AIRNOW_FORECAST_URL,
-            params={
-                "format": "application/json",
-                "latitude": lat,
-                "longitude": lon,
-                "API_KEY": api_key,
-            },
+            params=_airnow_params(lat, lon, api_key),
             timeout=10,
             label="AirNow forecast",
         )
         if data is not None:
-            forecast_dict = {}
-            for item in data:
-                date_str = item.get("DateForecast", "")[:10]
-                if date_str:
-                    aqi = item.get("AQI")
-                    forecast_dict[date_str] = {
-                        "aqi": aqi,
-                        "aqi_label": _aqi_to_label(aqi)
-                        if aqi is not None
-                        else "Moderate",
-                    }
+            forecast_dict = _parse_airnow_forecast(data)
             result["forecast"] = forecast_dict
             _cache_write("airnow_forecast", forecast_dict)
 

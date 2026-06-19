@@ -284,6 +284,123 @@ class TestWmoCodes:
             assert len(text) > 0
 
 
+class TestParseAirnowCurrent:
+    """Tests for _parse_airnow_current (2026 /observation/current/ziplatlong schema)."""
+
+    # Real response shape captured from the live endpoint.
+    _SAMPLE = [
+        {
+            "parameterName": "PM2.5",
+            "nowcastAQI": 28,
+            "aqiCategoryName": "Good",
+            "reportingAreaName": "Logan",
+        },
+        {
+            "parameterName": "OZONE",
+            "nowcastAQI": 64,
+            "aqiCategoryName": "Moderate",
+            "reportingAreaName": "Logan",
+        },
+    ]
+
+    def test_uses_max_aqi_across_pollutants(self):
+        from sources.weather import _parse_airnow_current
+
+        result = _parse_airnow_current(self._SAMPLE)
+        # EPA overall AQI is the worst (max) across reported pollutants.
+        assert result["current_aqi"] == 64
+
+    def test_label_comes_from_dominant_pollutant_category(self):
+        from sources.weather import _parse_airnow_current
+
+        result = _parse_airnow_current(self._SAMPLE)
+        assert result["current_aqi_label"] == "Moderate"
+
+    def test_empty_list_returns_empty_dict(self):
+        from sources.weather import _parse_airnow_current
+
+        assert _parse_airnow_current([]) == {}
+
+    def test_negative_sentinel_aqi_is_ignored(self):
+        from sources.weather import _parse_airnow_current
+
+        data = [
+            {"parameterName": "OZONE", "nowcastAQI": -1, "aqiCategoryName": "N/A"},
+            {"parameterName": "PM2.5", "nowcastAQI": 30, "aqiCategoryName": "Good"},
+        ]
+        result = _parse_airnow_current(data)
+        assert result["current_aqi"] == 30
+        assert result["current_aqi_label"] == "Good"
+
+    def test_all_invalid_returns_empty_dict(self):
+        from sources.weather import _parse_airnow_current
+
+        data = [{"parameterName": "OZONE", "nowcastAQI": -1}]
+        assert _parse_airnow_current(data) == {}
+
+    def test_falls_back_to_computed_label_when_category_missing(self):
+        from sources.weather import _parse_airnow_current
+
+        data = [{"parameterName": "PM2.5", "nowcastAQI": 175}]
+        result = _parse_airnow_current(data)
+        assert result["current_aqi"] == 175
+        assert result["current_aqi_label"] == "Unhealthy"
+
+
+class TestParseAirnowForecast:
+    """Tests for _parse_airnow_forecast (2026 /forecast/current schema)."""
+
+    # Real response shape: aqi is -1 when only a category is forecast.
+    _SAMPLE = [
+        {"dateValid": "2026-06-18", "aqi": -1, "categoryName": "Moderate", "parameterName": "OZONE"},
+        {"dateValid": "2026-06-19", "aqi": -1, "categoryName": "Good", "parameterName": "OZONE"},
+        {"dateValid": "2026-06-20", "aqi": 72, "categoryName": "Moderate", "parameterName": "PM2.5"},
+    ]
+
+    def test_keys_by_date_valid(self):
+        from sources.weather import _parse_airnow_forecast
+
+        result = _parse_airnow_forecast(self._SAMPLE)
+        assert set(result) == {"2026-06-18", "2026-06-19", "2026-06-20"}
+
+    def test_negative_aqi_becomes_none_but_keeps_category_label(self):
+        from sources.weather import _parse_airnow_forecast
+
+        result = _parse_airnow_forecast(self._SAMPLE)
+        # Display checks `aqi is not None`; -1 must not leak through.
+        assert result["2026-06-18"]["aqi"] is None
+        assert result["2026-06-18"]["aqi_label"] == "Moderate"
+
+    def test_numeric_aqi_preserved(self):
+        from sources.weather import _parse_airnow_forecast
+
+        result = _parse_airnow_forecast(self._SAMPLE)
+        assert result["2026-06-20"]["aqi"] == 72
+        assert result["2026-06-20"]["aqi_label"] == "Moderate"
+
+    def test_multiple_pollutants_same_day_takes_worst_numeric(self):
+        from sources.weather import _parse_airnow_forecast
+
+        data = [
+            {"dateValid": "2026-06-20", "aqi": 40, "categoryName": "Good"},
+            {"dateValid": "2026-06-20", "aqi": 88, "categoryName": "Moderate"},
+        ]
+        result = _parse_airnow_forecast(data)
+        assert result["2026-06-20"]["aqi"] == 88
+        assert result["2026-06-20"]["aqi_label"] == "Moderate"
+
+    def test_empty_list_returns_empty_dict(self):
+        from sources.weather import _parse_airnow_forecast
+
+        assert _parse_airnow_forecast([]) == {}
+
+    def test_entry_without_date_is_skipped(self):
+        from sources.weather import _parse_airnow_forecast
+
+        data = [{"aqi": 50, "categoryName": "Good"}]
+        assert _parse_airnow_forecast(data) == {}
+
+
 class TestParseOpenMeteo:
     """Tests for _parse_open_meteo parallel-array handling."""
 
