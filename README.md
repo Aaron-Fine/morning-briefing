@@ -29,7 +29,6 @@ Every morning at 6:00 AM MT, this container:
    - **coverage_gaps** — Diagnostic blind-spot detection with recurring pattern history; stored as artifacts and shown only in dry-run diagnostics
    - **assemble** — Renders HTML digest from all stage outputs
    - **anomaly** — Post-assembly behavioral checks: category skew, source absence, unusual deep dives, length drift, repeated phrases
-   - **briefing_packet** — Builds compressed JSON context for follow-up chat (writes `output/latest_briefing_packet.json`)
    - **send** — SMTP delivery
 
 3. **Renders** the output into a polished HTML email
@@ -65,8 +64,7 @@ graph TD
     cross_domain -->|"plan → execute"| coverage_gaps
     coverage_gaps --> assemble
     assemble --> anomaly
-    anomaly --> briefing_packet
-    briefing_packet --> send
+    anomaly --> send
 
     subgraph LLM Providers
         CFG["Configured provider(s) in config/"]
@@ -151,7 +149,6 @@ python pipeline.py --stage cross_domain --from-plan  # reuse today's editorial p
 After a `--dry-run`:
 
 - `output/last_digest.html` — full rendered digest (open in browser)
-- `output/latest_briefing_packet.json` — compressed context packet for follow-up chat
 - `output/artifacts/YYYY-MM-DD/` — per-stage JSON artifacts (`raw_sources`, `domain_analysis`, `seam_scan`, `cross_domain_plan`, `coverage_gaps`, `anomaly_report`, etc.)
 - `output/digest.log` — pipeline log with stage timings
 
@@ -519,7 +516,6 @@ morning-digest/
 │   ├── coverage_gaps.py     # Diagnostic blind-spot detection
 │   ├── assemble.py          # HTML rendering from stage outputs
 │   ├── anomaly.py           # Post-assembly behavioral checks
-│   ├── briefing_packet.py   # Compressed chat context artifact
 │   └── send.py              # Email delivery stage
 ├── sources/
 │   ├── youtube.py           # yt-dlp transcript fetcher
@@ -559,7 +555,6 @@ morning-digest/
 │   └── email_template.py    # Jinja2 HTML email template
 ├── output/                  # Generated at runtime (volume-mounted in Docker)
 │   ├── last_digest.html     # Most recent rendered digest
-│   ├── latest_briefing_packet.json
 │   ├── digest.log           # Pipeline log (30-day rotation)
 │   └── artifacts/
 │       └── YYYY-MM-DD/      # Per-run JSON artifacts for each stage

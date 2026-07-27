@@ -93,7 +93,6 @@ pipeline:
       temperature: 0.5
   - name: assemble
   - name: anomaly
-  - name: briefing_packet
   - name: send
 desks:
 - name: geopolitics_events

@@ -59,7 +59,9 @@ the validated checklist behind it). See the epic for detail.
 - [ ] **PR-C** — consolidate per-outlet caps to assemble; reliability-tier
       propagation.
 - [ ] Dead-code removals (`_rebalance_categories`, assemble Phase 1 fallback,
-      `briefing_packet`, `coverage_gaps`, never-built `audit_provenance`).
+      `coverage_gaps`, never-built `audit_provenance`).
+      (`briefing_packet` removed 2026-07-27 — stage, manifest entry, metadata,
+      and tests deleted; see git history.)
 
 Phases 2–5 are detailed in the epic and not expanded here until Phase 1 lands.
 
